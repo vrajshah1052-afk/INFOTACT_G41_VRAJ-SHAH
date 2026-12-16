@@ -1,0 +1,33 @@
+{
+  "step": "preprocess_boundary (day 2)",
+  "input_rows": 400,
+  "duplicates_removed": 0,
+  "nan_counts": {
+    "x": 0,
+    "y": 0,
+    "u_bc": 200,
+    "v_bc": 200,
+    "type": 0,
+    "p_bc": 200
+  },
+  "normalization": {
+    "x_norm": "x / L",
+    "y_norm": "y / H",
+    "L": 0.2,
+    "H": 0.01
+  },
+  "physics_validation_issues": [
+    "none - all checks passed"
+  ],
+  "output_file": "boundary_points_preprocessed.csv",
+  "columns": [
+    "x",
+    "y",
+    "u_bc",
+    "v_bc",
+    "type",
+    "p_bc",
+    "x_norm",
+    "y_norm"
+  ]
+}
