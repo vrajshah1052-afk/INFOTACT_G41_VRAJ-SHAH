@@ -1,0 +1,41 @@
+{
+  "step": "integrate_collocation_boundary (day 3)",
+  "collocation_preprocessing": {
+    "rows_before": 2000,
+    "duplicates_removed": 0,
+    "nan_counts": {
+      "x": 0,
+      "y": 0
+    },
+    "domain_validation_issues": [
+      "none - all points inside domain"
+    ]
+  },
+  "counts": {
+    "collocation_points": 2000,
+    "boundary_points": 400,
+    "total_points": 2400
+  },
+  "normalization": {
+    "x_norm": "x / L",
+    "y_norm": "y / H",
+    "L": 0.2,
+    "H": 0.01
+  },
+  "columns": [
+    "x",
+    "y",
+    "x_norm",
+    "y_norm",
+    "role",
+    "point_type",
+    "u_bc",
+    "v_bc",
+    "p_bc"
+  ],
+  "usage_for_task1_pinn": "Filter combined file by `role`: rows with role='collocation' have no labels -> use (x_norm, y_norm) to evaluate the PDE residual loss. Rows with role='boundary' have u_bc/v_bc/p_bc -> use for the BC loss term, split further by `point_type` (wall_bottom, wall_top, inlet, outlet).",
+  "output_files": {
+    "collocation_points_preprocessed.csv": "normalized, deduped collocation points",
+    "pinn_training_points_combined.csv": "single merged file: collocation + boundary, ready for PINN training loop"
+  }
+}
