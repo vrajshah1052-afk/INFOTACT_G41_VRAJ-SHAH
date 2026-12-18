@@ -1,0 +1,25 @@
+{
+  "step": "physics_residual_check (day 4)",
+  "governing_equation": "mu * d2u/dy2 - dP/dx = 0 (plane Poiseuille flow)",
+  "pde_residual": {
+    "d2u_dy2_analytical": -500000.0,
+    "pde_residual_symbolic": 0.0,
+    "pde_residual_finite_difference": {
+      "mean": 1.2192913345643319e-11,
+      "max_abs": 9.40644895308651e-10,
+      "n_points_checked": 36
+    }
+  },
+  "boundary_condition_check": {
+    "u_at_y0": 0.0,
+    "u_at_yH": 0.0,
+    "no_slip_satisfied": true
+  },
+  "combined_training_file_boundary_check": {
+    "wall_points_checked": 200,
+    "violations_found": 0,
+    "status": "PASSED"
+  },
+  "overall_status": "PASSED",
+  "note": "pde_residual_symbolic is exactly 0 because it's evaluated with the closed-form second derivative; the finite-difference residual is the numerical cross-check and is expected to be small but non-zero due to discretization error."
+}
