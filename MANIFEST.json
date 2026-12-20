@@ -1,0 +1,119 @@
+{
+  "generated_at_utc": "2026-12-20T05:23:08.256571+00:00",
+  "project": "AeroTwin - Task 2 Data & Physics Research",
+  "random_seed": 42,
+  "file_count": 7,
+  "files": [
+    {
+      "path": "data/poiseuille_full_grid.csv",
+      "status": "OK",
+      "md5": "ec5e93a1e3a1ecacafcc9da55c89b816",
+      "size_bytes": 184609,
+      "rows": 1600,
+      "columns": [
+        "x",
+        "y",
+        "u_exact",
+        "v_exact",
+        "p_exact",
+        "u_sensor",
+        "p_sensor"
+      ]
+    },
+    {
+      "path": "data/poiseuille_sparse_sensors.csv",
+      "status": "OK",
+      "md5": "f82aaf4066ec09facf90a94f2eca4360",
+      "size_bytes": 7035,
+      "rows": 60,
+      "columns": [
+        "x",
+        "y",
+        "u_exact",
+        "v_exact",
+        "p_exact",
+        "u_sensor",
+        "p_sensor"
+      ]
+    },
+    {
+      "path": "data/collocation_points.csv",
+      "status": "OK",
+      "md5": "16986130fee7054a84da4ded71fccfd7",
+      "size_bytes": 82604,
+      "rows": 2000,
+      "columns": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "path": "data/boundary_points.csv",
+      "status": "OK",
+      "md5": "5490edf1f3287fa4c58254af9716b046",
+      "size_bytes": 16604,
+      "rows": 400,
+      "columns": [
+        "x",
+        "y",
+        "u_bc",
+        "v_bc",
+        "type",
+        "p_bc"
+      ]
+    },
+    {
+      "path": "preprocessing/boundary_points_preprocessed.csv",
+      "status": "OK",
+      "md5": "7a345134df26b542d789a6c362a2a5dc",
+      "size_bytes": 24832,
+      "rows": 400,
+      "columns": [
+        "x",
+        "y",
+        "u_bc",
+        "v_bc",
+        "type",
+        "p_bc",
+        "x_norm",
+        "y_norm"
+      ]
+    },
+    {
+      "path": "preprocessing/collocation_points_preprocessed.csv",
+      "status": "OK",
+      "md5": "694ab6f3922de5998ec44fd69b4cd980",
+      "size_bytes": 190876,
+      "rows": 2000,
+      "columns": [
+        "x",
+        "y",
+        "x_norm",
+        "y_norm",
+        "role",
+        "point_type"
+      ]
+    },
+    {
+      "path": "preprocessing/pinn_training_points_combined.csv",
+      "status": "OK",
+      "md5": "0754b51e6915fb92d5eb9c8df5d1e393",
+      "size_bytes": 225181,
+      "rows": 2400,
+      "columns": [
+        "x",
+        "y",
+        "x_norm",
+        "y_norm",
+        "role",
+        "point_type",
+        "u_bc",
+        "v_bc",
+        "p_bc"
+      ]
+    }
+  ],
+  "changes_since_previous_manifest": [
+    "no changes since previous manifest -> dataset unchanged, reproducible"
+  ]
+}
