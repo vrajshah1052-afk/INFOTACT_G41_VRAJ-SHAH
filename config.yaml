@@ -1,0 +1,25 @@
+# AeroTwin - Task 2 (Data & Physics Research)
+# Single source of truth for all physical constants + pipeline settings.
+# Every script in this project reads from here instead of hardcoding
+# values -> fixes the drift risk flagged in docs/units_and_scaling.md.
+
+physics:
+  mu: 1.0e-3        # dynamic viscosity [Pa.s]
+  H: 0.01           # channel height [m]
+  L: 0.2            # channel length [m]
+  dPdx: -500.0      # imposed pressure gradient [Pa/m]
+  rho: 1000.0       # density [kg/m^3]
+
+dataset:
+  random_seed: 42
+  grid_n_x: 40
+  grid_n_y: 40
+  n_sparse_sensors: 60
+  n_collocation: 2000
+  n_boundary_per_wall: 100
+  noise_std_frac: 0.02   # 2% Gaussian noise on sensor data
+
+paths:
+  data_dir: data
+  preprocessing_dir: preprocessing
+  docs_dir: docs

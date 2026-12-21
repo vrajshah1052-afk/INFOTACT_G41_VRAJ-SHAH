@@ -16,10 +16,14 @@ import pandas as pd
 import numpy as np
 import json
 import os
+import sys
 
-# must match data/generate_benchmark.py physical parameters
-L = 0.2   # channel length [m]
-H = 0.01  # channel height [m]
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+from config_loader import load_config
+
+CFG = load_config()
+L = CFG["physics"]["L"]   # channel length [m]
+H = CFG["physics"]["H"]   # channel height [m]
 
 RAW_PATH = os.path.join(os.path.dirname(__file__), "..", "data", "boundary_points.csv")
 OUT_DIR = os.path.dirname(os.path.abspath(__file__))

@@ -20,12 +20,16 @@ import numpy as np
 import pandas as pd
 import json
 import os
+import sys
 
-# must match data/generate_benchmark.py
-MU = 1.0e-3
-H = 0.01
-L = 0.2
-DPDX = -500.0
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+from config_loader import load_config
+
+CFG = load_config()
+MU = CFG["physics"]["mu"]
+H = CFG["physics"]["H"]
+L = CFG["physics"]["L"]
+DPDX = CFG["physics"]["dPdx"]
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 COMBINED_PATH = os.path.join(HERE, "pinn_training_points_combined.csv")

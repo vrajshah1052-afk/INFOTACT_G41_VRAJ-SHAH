@@ -13,8 +13,10 @@ import hashlib
 import json
 import datetime
 import pandas as pd
+from config_loader import load_config
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+CFG = load_config()
 
 # every tracked csv in the project, grouped by stage of the pipeline
 TRACKED_FILES = [
@@ -82,7 +84,7 @@ def main():
     manifest = {
         "generated_at_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
         "project": "AeroTwin - Task 2 Data & Physics Research",
-        "random_seed": 42,
+        "random_seed": CFG["dataset"]["random_seed"],
         "file_count": len(entries),
         "files": entries,
         "changes_since_previous_manifest": changes,

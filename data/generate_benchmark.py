@@ -23,17 +23,22 @@ import numpy as np
 import pandas as pd
 import json
 import os
+import sys
 
-RNG_SEED = 42
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+from config_loader import load_config
+
+CFG = load_config()
+RNG_SEED = CFG["dataset"]["random_seed"]
 rng = np.random.default_rng(RNG_SEED)
 
-# ---- physical parameters (documented assumptions) ----
-MU = 1.0e-3        # dynamic viscosity [Pa.s]  (~water at room temp)
-H = 0.01           # channel height [m]
-DPDX = -500.0      # imposed pressure gradient dP/dx [Pa/m] (negative -> flow in +x)
-RHO = 1000.0       # density [kg/m^3], used for pressure field reference
-L = 0.2            # channel length [m] (domain in x)
-NOISE_STD_FRAC = 0.02   # 2% Gaussian noise added to emulate "sensor" data
+# ---- physical parameters (documented assumptions, now from config.yaml) ----
+MU = CFG["physics"]["mu"]        # dynamic viscosity [Pa.s]  (~water at room temp)
+H = CFG["physics"]["H"]          # channel height [m]
+DPDX = CFG["physics"]["dPdx"]    # imposed pressure gradient dP/dx [Pa/m]
+RHO = CFG["physics"]["rho"]      # density [kg/m^3], used for pressure field reference
+L = CFG["physics"]["L"]          # channel length [m] (domain in x)
+NOISE_STD_FRAC = CFG["dataset"]["noise_std_frac"]
 
 def analytical_u(y):
     """Exact Poiseuille velocity profile u(y)."""
@@ -43,7 +48,7 @@ def analytical_p(x, p0=0.0):
     """Linear pressure field p(x)."""
     return p0 - DPDX * x
 
-def build_dataset(n_x=40, n_y=40):
+def build_dataset(n_x=CFG["dataset"]["grid_n_x"], n_y=CFG["dataset"]["grid_n_y"]):
     xs = np.linspace(0, L, n_x)
     ys = np.linspace(0, H, n_y)
     X, Y = np.meshgrid(xs, ys, indexing="xy")
@@ -70,20 +75,20 @@ def build_dataset(n_x=40, n_y=40):
     })
     return df
 
-def sample_sparse_sensors(df, n_sensors=60):
+def sample_sparse_sensors(df, n_sensors=CFG["dataset"]["n_sparse_sensors"]):
     """Subsample full grid down to a small sensor set -> this is the
     'tiny dataset of real sensor readings' the PINN trains on."""
     idx = rng.choice(df.index, size=n_sensors, replace=False)
     return df.loc[idx].reset_index(drop=True)
 
-def generate_collocation_points(n_colloc=2000):
+def generate_collocation_points(n_colloc=CFG["dataset"]["n_collocation"]):
     """Interior points (no labels) where the physics residual (PDE loss)
     will be enforced during PINN training."""
     x_c = rng.uniform(0, L, n_colloc)
     y_c = rng.uniform(0, H, n_colloc)
     return pd.DataFrame({"x": x_c, "y": y_c})
 
-def generate_boundary_points(n_per_wall=100):
+def generate_boundary_points(n_per_wall=CFG["dataset"]["n_boundary_per_wall"]):
     """No-slip wall boundary points (u = v = 0) at y=0 and y=H,
     plus inlet (x=0) / outlet (x=L) pressure boundary points."""
     x_wall = rng.uniform(0, L, n_per_wall)
@@ -102,13 +107,13 @@ def main():
     full_grid = build_dataset()
     full_grid.to_csv(os.path.join(out_dir, "poiseuille_full_grid.csv"), index=False)
 
-    sensors = sample_sparse_sensors(full_grid, n_sensors=60)
+    sensors = sample_sparse_sensors(full_grid)
     sensors.to_csv(os.path.join(out_dir, "poiseuille_sparse_sensors.csv"), index=False)
 
-    colloc = generate_collocation_points(n_colloc=2000)
+    colloc = generate_collocation_points()
     colloc.to_csv(os.path.join(out_dir, "collocation_points.csv"), index=False)
 
-    bc = generate_boundary_points(n_per_wall=100)
+    bc = generate_boundary_points()
     bc.to_csv(os.path.join(out_dir, "boundary_points.csv"), index=False)
 
     meta = {

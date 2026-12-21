@@ -17,9 +17,14 @@ import pandas as pd
 import numpy as np
 import json
 import os
+import sys
 
-L = 0.2   # channel length [m] - must match data/generate_benchmark.py
-H = 0.01  # channel height [m]
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+from config_loader import load_config
+
+CFG = load_config()
+L = CFG["physics"]["L"]   # channel length [m]
+H = CFG["physics"]["H"]   # channel height [m]
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 RAW_COLLOC_PATH = os.path.join(HERE, "..", "data", "collocation_points.csv")
