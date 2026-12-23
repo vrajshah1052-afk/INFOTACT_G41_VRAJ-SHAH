@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-20T05:23:08.256571+00:00",
+  "generated_at_utc": "2026-12-23T09:42:02.911362+00:00",
   "project": "AeroTwin - Task 2 Data & Physics Research",
   "random_seed": 42,
   "file_count": 7,
@@ -7,8 +7,8 @@
     {
       "path": "data/poiseuille_full_grid.csv",
       "status": "OK",
-      "md5": "ec5e93a1e3a1ecacafcc9da55c89b816",
-      "size_bytes": 184609,
+      "md5": "f8eb12419546522978b30dd60dfabeaa",
+      "size_bytes": 197626,
       "rows": 1600,
       "columns": [
         "x",
@@ -23,8 +23,8 @@
     {
       "path": "data/poiseuille_sparse_sensors.csv",
       "status": "OK",
-      "md5": "f82aaf4066ec09facf90a94f2eca4360",
-      "size_bytes": 7035,
+      "md5": "1cd927bfcc6db6bc3734d554951e7b86",
+      "size_bytes": 7537,
       "rows": 60,
       "columns": [
         "x",
@@ -50,8 +50,8 @@
     {
       "path": "data/boundary_points.csv",
       "status": "OK",
-      "md5": "5490edf1f3287fa4c58254af9716b046",
-      "size_bytes": 16604,
+      "md5": "ef55031680c309e3e2c8fdde19bc025f",
+      "size_bytes": 16504,
       "rows": 400,
       "columns": [
         "x",
@@ -65,8 +65,8 @@
     {
       "path": "preprocessing/boundary_points_preprocessed.csv",
       "status": "OK",
-      "md5": "7a345134df26b542d789a6c362a2a5dc",
-      "size_bytes": 24832,
+      "md5": "560e437f10a546ab85a915c9cde014ab",
+      "size_bytes": 24732,
       "rows": 400,
       "columns": [
         "x",
@@ -97,8 +97,8 @@
     {
       "path": "preprocessing/pinn_training_points_combined.csv",
       "status": "OK",
-      "md5": "0754b51e6915fb92d5eb9c8df5d1e393",
-      "size_bytes": 225181,
+      "md5": "617c52a3327f2ffc226d564441cd5203",
+      "size_bytes": 225081,
       "rows": 2400,
       "columns": [
         "x",
@@ -114,6 +114,10 @@
     }
   ],
   "changes_since_previous_manifest": [
-    "no changes since previous manifest -> dataset unchanged, reproducible"
+    "CHANGED: data/poiseuille_full_grid.csv (md5 differs from previous manifest)",
+    "CHANGED: data/poiseuille_sparse_sensors.csv (md5 differs from previous manifest)",
+    "CHANGED: data/boundary_points.csv (md5 differs from previous manifest)",
+    "CHANGED: preprocessing/boundary_points_preprocessed.csv (md5 differs from previous manifest)",
+    "CHANGED: preprocessing/pinn_training_points_combined.csv (md5 differs from previous manifest)"
   ]
 }

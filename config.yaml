@@ -7,7 +7,7 @@ physics:
   mu: 1.0e-3        # dynamic viscosity [Pa.s]
   H: 0.01           # channel height [m]
   L: 0.2            # channel length [m]
-  dPdx: -500.0      # imposed pressure gradient [Pa/m]
+  dPdx: -5.0       # imposed pressure gradient [Pa/m]
   rho: 1000.0       # density [kg/m^3]
 
 dataset:

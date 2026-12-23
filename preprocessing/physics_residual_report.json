@@ -2,11 +2,11 @@
   "step": "physics_residual_check (day 4)",
   "governing_equation": "mu * d2u/dy2 - dP/dx = 0 (plane Poiseuille flow)",
   "pde_residual": {
-    "d2u_dy2_analytical": -500000.0,
+    "d2u_dy2_analytical": -5000.0,
     "pde_residual_symbolic": 0.0,
     "pde_residual_finite_difference": {
-      "mean": 1.2192913345643319e-11,
-      "max_abs": 9.40644895308651e-10,
+      "mean": 1.3300471835009375e-13,
+      "max_abs": 1.0084377777275222e-11,
       "n_points_checked": 36
     }
   },

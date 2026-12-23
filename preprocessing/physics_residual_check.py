@@ -110,7 +110,7 @@ def main():
     overall_status = "PASSED"
     if not bc_report["no_slip_satisfied"]:
         overall_status = "FAILED"
-    if abs(pde_report["pde_residual_finite_difference"]["max_abs"]) > 1.0:  # loose numeric tolerance
+    if abs(pde_report["pde_residual_finite_difference"]["max_abs"]) > 0.01 * abs(DPDX):  # 1% of forcing term
         overall_status = "WARN: finite-difference residual higher than expected (check grid resolution)"
     if combined_check["status"] == "FAILED":
         overall_status = "FAILED"

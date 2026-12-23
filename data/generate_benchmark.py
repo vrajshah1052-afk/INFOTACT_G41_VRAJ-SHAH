@@ -16,7 +16,7 @@ Why this benchmark:
   Analytical velocity profile:
       u(y) = (1/(2*mu)) * (-dPdx) * (h*y - y**2),   0 <= y <= h
   u = 0 at y = 0 and y = h  (no-slip boundary condition)
-  Pressure is linear in x:  p(x) = p0 - dPdx * x
+  Pressure is linear in x:  p(x) = p0 + (dP/dx) * x, with dP/dx < 0
 """
 
 import numpy as np
@@ -46,7 +46,7 @@ def analytical_u(y):
 
 def analytical_p(x, p0=0.0):
     """Linear pressure field p(x)."""
-    return p0 - DPDX * x
+    return p0 + DPDX * x
 
 def build_dataset(n_x=CFG["dataset"]["grid_n_x"], n_y=CFG["dataset"]["grid_n_y"]):
     xs = np.linspace(0, L, n_x)

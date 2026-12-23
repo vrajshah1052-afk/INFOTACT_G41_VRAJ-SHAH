@@ -24,7 +24,7 @@ mu * d2u/dy2 = dP/dx
 ```
 u(y) = (1 / (2*mu)) * (-dP/dx) * (H*y - y^2),   0 <= y <= H
 v(x,y) = 0
-p(x) = p0 - (dP/dx) * x
+p(x) = p0 + (dP/dx) * x      (dP/dx < 0, pressure drops along flow)
 ```
 
 ### Parameters used (documented for report / reproducibility)
@@ -33,7 +33,7 @@ p(x) = p0 - (dP/dx) * x
 | Dynamic viscosity | mu | 1.0e-3 Pa·s |
 | Channel height | H | 0.01 m |
 | Channel length | L | 0.2 m |
-| Pressure gradient | dP/dx | -500 Pa/m |
+| Pressure gradient | dP/dx | -5 Pa/m |
 | Density (reference) | rho | 1000 kg/m^3 |
 
 ### Why this benchmark for Week 1
@@ -51,3 +51,9 @@ Per the assignment letter, dataset/geometry/equations are not prescribed —
 this Poiseuille benchmark is a team proposal. If an alternate benchmark
 dataset is approved later, re-run `generate_benchmark.py`'s structure
 (grid → sparse sensors → collocation points → boundary points) against it.
+
+## Laminar check
+Mean velocity = (-dP/dx) * H^2 / (12 * mu) = 0.0417 m/s, so Re (based on H) = rho * u_mean * H / mu = about 417. Flow is laminar, so the Poiseuille solution applies.
+
+## Fix log (Day 9)
+Earlier data had the pressure sign reversed and dP/dx = -500 Pa/m (Re about 42,000, not laminar). Both fixed and all datasets regenerated.

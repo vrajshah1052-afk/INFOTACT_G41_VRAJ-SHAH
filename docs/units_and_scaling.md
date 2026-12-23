@@ -12,7 +12,7 @@ Physical constants used everywhere (must stay consistent across all scripts):
 | L | channel length | 0.2 m |
 | H | channel height | 0.01 m |
 | mu | dynamic viscosity | 1.0e-3 Pa·s |
-| dP/dx | pressure gradient | -500 Pa/m |
+| dP/dx | pressure gradient | -5 Pa/m |
 | rho | density | 1000 kg/m^3 |
 
 Normalization rule (same everywhere): `x_norm = x / L`, `y_norm = y / H`
@@ -110,5 +110,5 @@ coordinates are).
 3. If you add a new file, append a row/section to this doc in the same
    commit — don't let it drift out of sync.
 4. Any mismatch between a script's constants (L, H, mu, dP/dx) and the
-   table at the top of this file is a bug — `data/generate_benchmark.py`
+   table at the top of this file is a bug — `config.yaml`
    is the single source of truth for these values.
