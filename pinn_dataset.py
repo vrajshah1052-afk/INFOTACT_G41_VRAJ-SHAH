@@ -26,6 +26,8 @@ import os
 import numpy as np
 import pandas as pd
 
+import nondim as nd
+
 try:
     import torch
     _HAS_TORCH = True
@@ -39,7 +41,9 @@ DEFAULT_COMBINED_PATH = os.path.join(HERE, "preprocessing", "pinn_training_point
 class PINNDataset:
     """Thin, dependency-light wrapper around pinn_training_points_combined.csv."""
 
-    def __init__(self, path=DEFAULT_COMBINED_PATH):
+    def __init__(self, path=DEFAULT_COMBINED_PATH, nondim=False):
+        # nondim=True -> targets are u/U, v/V, p/P (see nondim.py)
+        self.u_scale, self.v_scale, self.p_scale = (nd.U, nd.V, nd.P) if nondim else (1.0, 1.0, 1.0)
         if not os.path.exists(path):
             raise FileNotFoundError(
                 f"{path} not found. Run preprocessing/integrate_collocation_boundary.py first."
@@ -79,22 +83,31 @@ class PINNDataset:
         rows = self.df[(self.df["role"] == "boundary") &
                         (self.df["point_type"].isin(["wall_bottom", "wall_top"]))]
         xy = rows[["x_norm", "y_norm"]].to_numpy(dtype=np.float32)
-        uv = rows[["u_bc", "v_bc"]].to_numpy(dtype=np.float32)
+        uv = (rows[["u_bc", "v_bc"]].to_numpy() / [self.u_scale, self.v_scale]).astype(np.float32)
         return self._to_output(xy, as_torch), self._to_output(uv, as_torch)
 
     def inlet_bc(self, as_torch=False):
         """Inlet points. Returns (xy, p): xy is (N,2), p is (N,1) pressure target."""
         rows = self._boundary_rows("inlet")
         xy = rows[["x_norm", "y_norm"]].to_numpy(dtype=np.float32)
-        p = rows[["p_bc"]].to_numpy(dtype=np.float32)
+        p = (rows[["p_bc"]].to_numpy() / self.p_scale).astype(np.float32)
         return self._to_output(xy, as_torch), self._to_output(p, as_torch)
 
     def outlet_bc(self, as_torch=False):
         """Outlet points. Returns (xy, p): xy is (N,2), p is (N,1) pressure target."""
         rows = self._boundary_rows("outlet")
         xy = rows[["x_norm", "y_norm"]].to_numpy(dtype=np.float32)
-        p = rows[["p_bc"]].to_numpy(dtype=np.float32)
+        p = (rows[["p_bc"]].to_numpy() / self.p_scale).astype(np.float32)
         return self._to_output(xy, as_torch), self._to_output(p, as_torch)
+
+    # ---------- labeled sensor data ----------
+    def sensor_data(self, as_torch=False):
+        """Sparse noisy sensors. Returns (xy, u, p): xy is (N,2), u and p are (N,1)."""
+        df = pd.read_csv(os.path.join(HERE, "data", "poiseuille_sparse_sensors.csv"))
+        xy = (df[["x", "y"]].to_numpy() / [nd.L, nd.H]).astype(np.float32)
+        u = (df[["u_sensor"]].to_numpy() / self.u_scale).astype(np.float32)
+        p = (df[["p_sensor"]].to_numpy() / self.p_scale).astype(np.float32)
+        return tuple(self._to_output(a, as_torch) for a in (xy, u, p))
 
     # ---------- convenience ----------
     def summary(self):
