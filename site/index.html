@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AeroTwin · Task 2 — Plane Poiseuille PINN Benchmark</title>
+  <meta name="description" content="Interactive presentation of AeroTwin Task 2: validated Plane Poiseuille flow benchmark, physics audit, non-dimensional Navier-Stokes residuals, sensor studies, and reproducible dataset pipeline." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topnav">
+    <div class="topnav-inner">
+      <div class="brand">
+        <div class="brand-mark">AT</div>
+        <span>AeroTwin</span>
+        <span class="brand-sub">Task 2 · Data &amp; Physics</span>
+      </div>
+      <nav class="nav-links" aria-label="Sections">
+        <a href="#overview" class="active">Overview</a>
+        <a href="#explorer">Domain Explorer</a>
+        <a href="#studies">Sensor Studies</a>
+        <a href="#physics">Physics &amp; PDE</a>
+        <a href="#pipeline">Pipeline &amp; Git</a>
+        <a href="#handoff">Manifest &amp; Handoff</a>
+      </nav>
+      <div class="nav-actions">
+        <button id="themeToggle" class="icon-btn" type="button" aria-label="Toggle color theme">
+          <span id="themeIcon">☀</span>
+          <span id="themeLabel">Light</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ================= HERO / OVERVIEW ================= -->
+    <section id="overview">
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <div class="hero-badges">
+            <span class="pill pill-emerald">● Physics Audit PASSED</span>
+            <span class="pill pill-cyan">10 / 10 Tests Passing</span>
+            <span class="pill pill-violet">Seed 42 · Reproducible</span>
+          </div>
+          <h1>
+            Validated <span class="hero-gradient">Plane Poiseuille Flow</span> Benchmark for PINNs
+          </h1>
+          <p class="lead">
+            A config-driven, analytically validated 2D laminar fluid-flow dataset, preprocessing pipeline, non-dimensional Navier-Stokes residual suite, and sparse-sensor sensitivity lab — ready for downstream PINN training (Task 1), baseline NN comparison (Task 3), and dashboard visualization (Task 4).
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#explorer">Explore Live Dataset →</a>
+            <a class="btn" href="#studies">View Sensor Studies</a>
+            <a class="btn" href="#handoff">Copy PyTorch PDE Loss</a>
+          </div>
+          <p class="note-inline">
+            Powered directly by <code>site/data.js</code> exported from the repository's actual CSVs, JSON reports, <code>config.yaml</code>, <code>nondim.py</code>, and 12-commit Git log. Zero external dependencies — loads offline in milliseconds.
+          </p>
+        </div>
+
+        <div class="card hero-sim-card">
+          <div class="sim-topbar">
+            <div class="sim-title">
+              <span class="swatch" style="background: var(--cyan); box-shadow: 0 0 8px var(--cyan);"></span>
+              Live 2D Laminar Flow Simulation
+            </div>
+            <div class="chip-group">
+              <button id="simPlayBtn" class="chip active" type="button">Pause</button>
+              <button id="simResetDpdx" class="chip" type="button">Reset (-5 Pa/m)</button>
+            </div>
+          </div>
+
+          <div class="canvas-frame">
+            <canvas id="heroCanvas" width="760" height="290"></canvas>
+            <div class="canvas-hud">
+              <span class="hud-chip" id="heroProbe">Hover channel to inspect (x, y, u, p)</span>
+              <span class="hud-chip" id="heroScaleChip">U<sub>max</sub> = 0.0625 m/s · Δp = -1.0 Pa</span>
+            </div>
+          </div>
+
+          <div class="sim-controls">
+            <div class="chip-group">
+              <button class="chip active" data-hero-layer="pressure" type="button"><span class="swatch" style="background:#6366f1"></span>Pressure Field</button>
+              <button class="chip active" data-hero-layer="profile" type="button"><span class="swatch" style="background:#38bdf8"></span>u(y) Profile</button>
+              <button class="chip active" data-hero-layer="sensors" type="button"><span class="swatch" style="background:#f59e0b"></span>60 Sensors</button>
+              <button class="chip" data-hero-layer="bc" type="button"><span class="swatch" style="background:#10b981"></span>BC Points</button>
+            </div>
+            <div class="slider-wrap">
+              <label for="dpdxSlider" class="mono">dP/dx:</label>
+              <input id="dpdxSlider" type="range" min="-50" max="-1" step="1" value="-5" />
+              <span id="dpdxVal" class="mono" style="min-width:74px; text-align:right;">-5 Pa/m</span>
+            </div>
+          </div>
+
+          <div id="regimeBanner" class="regime-banner">
+            <span id="regimeText">Re = 416.7 &lt; 2000 — Laminar regime valid (Poiseuille exact solution applies)</span>
+            <span class="mono">Day 9 config</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="kpi-strip" id="kpiStrip"></div>
+    </section>
+
+    <!-- ================= DOMAIN EXPLORER ================= -->
+    <section id="explorer">
+      <div class="section-header">
+        <div>
+          <div class="eyebrow"><span class="dot"></span> Interactive Dataset Explorer</div>
+          <h2>4,060 Real Benchmark &amp; Training Points</h2>
+          <p class="lead">
+            Inspect every point from <code>poiseuille_full_grid.csv</code> (1,600), <code>poiseuille_sparse_sensors.csv</code> (60), <code>collocation_points_preprocessed.csv</code> (2,000), and <code>boundary_points_preprocessed.csv</code> (400).
+          </p>
+        </div>
+        <div class="segmented" id="unitToggle" role="group" aria-label="Coordinate units">
+          <button type="button" data-unit="phys" class="active">Physical (m, m/s, Pa)</button>
+          <button type="button" data-unit="nondim">Non-dim (x*, y*, u*, p*)</button>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <div class="toolbar">
+            <div class="chip-group" id="domainLayers">
+              <button class="chip active" data-layer="grid_u" type="button">Heatmap: u<sub>exact</sub></button>
+              <button class="chip" data-layer="grid_p" type="button">Heatmap: p<sub>exact</sub></button>
+              <button class="chip active" data-layer="colloc" type="button"><span class="swatch" style="background:#a78bfa"></span>Collocation (2,000)</button>
+              <button class="chip active" data-layer="bc" type="button"><span class="swatch" style="background:#10b981"></span>Boundary (400)</button>
+              <button class="chip active" data-layer="sensors" type="button"><span class="swatch" style="background:#f59e0b"></span>Sparse Sensors (60)</button>
+            </div>
+            <span class="mono" style="font-size:11.5px; color:var(--text-dim);">40×40 grid · L=0.2 m · H=0.01 m</span>
+          </div>
+          <div class="canvas-frame">
+            <canvas id="domainCanvas" width="760" height="390"></canvas>
+          </div>
+          <div class="legend-row">
+            <span class="legend-item"><span class="swatch" style="background:#f59e0b"></span>Sparse noisy sensors (training data)</span>
+            <span class="legend-item"><span class="swatch" style="background:#a78bfa"></span>Collocation interior (PDE loss)</span>
+            <span class="legend-item"><span class="swatch" style="background:#10b981"></span>No-slip walls (y=0, H)</span>
+            <span class="legend-item"><span class="swatch" style="background:#38bdf8"></span>Inlet (p=0) / <span style="color:#fb7185">Outlet (p=-1 Pa)</span></span>
+          </div>
+          <div id="noiseSummaryRow" class="note-inline mono"></div>
+        </div>
+
+        <div class="card">
+          <div class="toolbar">
+            <h3 style="margin:0;">1D Velocity Profile &amp; Sensor Noise Slice</h3>
+            <span class="pill pill-cyan mono" id="sliceXLabel">x = 0.000 m</span>
+          </div>
+          <div class="slider-wrap" style="margin-bottom:10px; min-width:0;">
+            <label for="xSliceSlider" class="mono">x-slice:</label>
+            <input id="xSliceSlider" type="range" min="0" max="39" step="1" value="0" />
+            <span class="mono" id="sliceIdxLabel">0 / 39</span>
+          </div>
+          <div class="chart-box" id="profileChart"></div>
+          <div class="legend-row">
+            <span class="legend-item"><span class="legend-line" style="background:var(--cyan)"></span>Analytical u(y)</span>
+            <span class="legend-item"><span class="swatch" style="background:var(--amber)"></span>Noisy sensor readings (u<sub>sensor</sub>)</span>
+          </div>
+          <div class="stat-pair">
+            <div class="stat-mini">
+              <div class="lbl">SLICE p<sub>exact</sub></div>
+              <div class="val" id="slicePVal">0.000 Pa</div>
+            </div>
+            <div class="stat-mini">
+              <div class="lbl">SLICE MAX |u<sub>err</sub>|</div>
+              <div class="val" id="sliceErrVal">—</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SENSOR STUDIES ================= -->
+    <section id="studies">
+      <div class="section-header">
+        <div>
+          <div class="eyebrow"><span class="dot"></span> Days 11 &amp; 12 · Empirical Studies</div>
+          <h2>Noise, Sensor Count &amp; Placement Sensitivity</h2>
+          <p class="lead">
+            Monte Carlo comparison of a <strong>plain parabola</strong> (no physics) vs. a <strong>no-slip constrained fit</strong> (<code>u = k·y·(1-y)</code>) on normalized coordinates. Hover any chart point for exact CSV values.
+          </p>
+        </div>
+      </div>
+
+      <div class="insight-strip">
+        <div class="insight emerald">
+          <strong>Physics cuts error 2×–2.7×</strong>
+          <span>Enforcing no-slip walls lowers mean relative L2 error across every noise level and sensor count (Day 11, 500 trials/config).</span>
+        </div>
+        <div class="insight amber">
+          <strong>Without physics, centre-only fails</strong>
+          <span>With 10 sensors at 10% noise, plain parabola error explodes to <strong>44.65%</strong> vs. 8.91% uniform (Day 12, 1,000 trials).</span>
+        </div>
+        <div class="insight">
+          <strong>With no-slip, centre-only WINS</strong>
+          <span>Once wall zeros are known, centre sensors give max SNR: <strong>2.65%</strong> vs. 3.56% uniform and 6.11% near-walls (10% noise, n=10).</span>
+        </div>
+      </div>
+
+      <div class="two-col-eq">
+        <!-- Day 11 -->
+        <div class="card">
+          <div class="toolbar">
+            <div>
+              <h3 style="margin:0;">Day 11 · Noise × Sensor Count</h3>
+              <span class="note-inline" style="margin:0;">500 trials per point · log-log axes</span>
+            </div>
+            <div class="segmented" id="d11Mode">
+              <button type="button" data-mode="plain">Plain</button>
+              <button type="button" data-mode="noslip">No-Slip</button>
+              <button type="button" data-mode="both" class="active">Compare</button>
+            </div>
+          </div>
+          <div class="chip-group" id="d11NoiseChips" style="margin-bottom:10px;">
+            <button class="chip active" data-noise="1" type="button">1% noise</button>
+            <button class="chip active" data-noise="2" type="button">2% noise</button>
+            <button class="chip active" data-noise="5" type="button">5% noise</button>
+            <button class="chip active" data-noise="10" type="button">10% noise</button>
+          </div>
+          <div class="chart-box" id="noiseChart"></div>
+          <div class="legend-row">
+            <span class="legend-item"><span class="legend-line" style="background:#94a3b8; border-top:2px dashed #94a3b8; height:0;"></span>Plain parabola (dashed)</span>
+            <span class="legend-item"><span class="legend-line" style="background:var(--cyan)"></span>No-slip enforced (solid)</span>
+          </div>
+        </div>
+
+        <!-- Day 12 -->
+        <div class="card">
+          <div class="toolbar">
+            <div>
+              <h3 style="margin:0;">Day 12 · Sensor Placement Strategy</h3>
+              <span class="note-inline" style="margin:0;">1,000 trials per config · uniform vs near_walls vs centre</span>
+            </div>
+            <div class="segmented" id="d12Noise">
+              <button type="button" data-noise="2" class="active">2% noise</button>
+              <button type="button" data-noise="10">10% noise</button>
+            </div>
+          </div>
+          <div class="toolbar" style="margin-bottom:8px;">
+            <div class="segmented" id="d12Fit">
+              <button type="button" data-fit="plain">Plain Parabola</button>
+              <button type="button" data-fit="noslip" class="active">No-Slip Enforced</button>
+            </div>
+            <span id="d12Winner" class="pill pill-emerald">Winner: centre</span>
+          </div>
+          <div class="chart-box" id="placementChart"></div>
+          <div class="legend-row">
+            <span class="legend-item"><span class="swatch" style="background:#38bdf8"></span>uniform [0, 1]</span>
+            <span class="legend-item"><span class="swatch" style="background:#f59e0b"></span>near_walls (&lt;0.2 or &gt;0.8)</span>
+            <span class="legend-item"><span class="swatch" style="background:#10b981"></span>centre (0.3 – 0.7)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live browser Monte Carlo simulator -->
+      <div class="card" style="margin-top:18px;">
+        <div class="toolbar">
+          <div>
+            <h3 style="margin:0;">Live Interactive Fit Simulator</h3>
+            <span class="note-inline" style="margin:0;">Runs the exact Day 11/12 least-squares math right in your browser</span>
+          </div>
+          <button id="resampleBtn" class="btn btn-primary" type="button">↻ Resample Sensors</button>
+        </div>
+        <div class="sim-lab-grid">
+          <div>
+            <div class="form-row">
+              <label>Placement Strategy</label>
+              <div class="segmented" id="labPlace" style="width:100%; justify-content:space-between;">
+                <button type="button" data-place="uniform" class="active" style="flex:1">uniform</button>
+                <button type="button" data-place="near_walls" style="flex:1">walls</button>
+                <button type="button" data-place="centre" style="flex:1">centre</button>
+              </div>
+            </div>
+            <div class="form-row">
+              <label for="labSensors">Sensors (n) <span id="labSensorsVal">20</span></label>
+              <input id="labSensors" type="range" min="6" max="100" step="2" value="20" />
+            </div>
+            <div class="form-row">
+              <label for="labNoise">Noise std (% of U<sub>max</sub>) <span id="labNoiseVal">5%</span></label>
+              <input id="labNoise" type="range" min="0" max="15" step="1" value="5" />
+            </div>
+            <div class="stat-pair">
+              <div class="stat-mini">
+                <div class="lbl">PLAIN L2 ERR</div>
+                <div class="val" id="labPlainErr" style="color:var(--amber);">—</div>
+              </div>
+              <div class="stat-mini">
+                <div class="lbl">NO-SLIP L2 ERR</div>
+                <div class="val" id="labNoslipErr" style="color:var(--cyan);">—</div>
+              </div>
+            </div>
+            <p class="note-inline">Caveat: data comes from a parabola, so both fits have the true functional form built in — best-case baseline, not a general airfoil result.</p>
+          </div>
+          <div class="chart-box" id="labChart" style="min-height:260px;"></div>
+        </div>
+      </div>
+
+      <!-- Data tables collapsible -->
+      <div class="card" style="margin-top:18px;">
+        <div class="toolbar">
+          <h3 style="margin:0;">Raw Study Results Tables (CSV)</h3>
+          <div class="segmented" id="studyTableTab">
+            <button type="button" data-tab="d11" class="active">noise_sensor_results.csv (20)</button>
+            <button type="button" data-tab="d12">sensor_placement_results.csv (24)</button>
+          </div>
+        </div>
+        <div class="table-wrap" style="max-height:290px;" id="studyTableWrap"></div>
+      </div>
+    </section>
+
+    <!-- ================= PHYSICS & NON-DIMENSIONALIZATION ================= -->
+    <section id="physics">
+      <div class="section-header">
+        <div>
+          <div class="eyebrow"><span class="dot"></span> Governing Physics &amp; Audit Gate</div>
+          <h2>Navier-Stokes Reduction, Scaling &amp; Day 9 Fix</h2>
+          <p class="lead">
+            All physical constants live in <code>config.yaml</code> and feed <code>nondim.py</code> so Task 1's PINN trains on O(1) targets with balanced loss gradients.
+          </p>
+        </div>
+      </div>
+
+      <div class="two-col-eq">
+        <div class="card">
+          <h3>Governing Equations (Dimensional &amp; Exact Solution)</h3>
+          <div class="eq-block" style="margin-bottom:12px;">
+            <span class="eq-label">Reduced x-Momentum ODE (fully developed, steady, incompressible)</span>
+            <span class="eq-hi">μ · d²u/dy² = dP/dx</span> &nbsp; → &nbsp; d²u/dy² = <span class="eq-em">-5000.0 s⁻¹·m⁻¹</span><br />
+            <span class="eq-label" style="margin-top:10px;">Closed-Form Analytical Solution</span>
+            u(y) = (1 / 2μ) · (−dP/dx) · (H·y − y²), &nbsp; 0 ≤ y ≤ H<br />
+            v(x, y) = 0, &nbsp;&nbsp; p(x) = (dP/dx) · x &nbsp;&nbsp; (p<sub>in</sub> = 0 Pa, p<sub>out</sub> = −1 Pa)
+          </div>
+
+          <h3 style="margin-top:16px;">Day 9 Regime &amp; Sign Fix</h3>
+          <p class="note-inline" style="margin-top:0;">Documented in <code>docs/physics_assumptions.md</code> — caught before PINN training and locked in CI tests.</p>
+          <div class="diff-cards">
+            <div class="diff-card bad">
+              <div class="hd">✕ Before Day 9 (Invalid)</div>
+              dP/dx = -500 Pa/m (sign reversed in output)<br />
+              Re ≈ <strong>42,000</strong> (turbulent)<br />
+              Poiseuille profile invalid
+            </div>
+            <div class="diff-card good">
+              <div class="hd">✓ After Day 9 (Validated)</div>
+              dP/dx = -5.0 Pa/m (drops along +x)<br />
+              Re ≈ <strong>416.7</strong> (&lt; 2000 laminar)<br />
+              All datasets &amp; tests regenerated
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Non-Dimensional Scaled Residuals (<code>nondim.py</code>)</h3>
+          <div class="eq-block" style="margin-bottom:12px;">
+            <span class="eq-label">All variables starred (x*=x/L, y*=y/H, u*=u/U, v*=v/V, p*=p/P)</span>
+            continuity: &nbsp;<span class="eq-hi">u<sub>x</sub> + v<sub>y</sub> = 0</span><br />
+            x-momentum: <span class="eq-am">31.25</span>(u·u<sub>x</sub> + v·u<sub>y</sub>) + <span class="eq-am">8.0</span>·p<sub>x</sub> − (<span class="eq-em">0.0025</span>·u<sub>xx</sub> + u<sub>yy</sub>) = 0<br />
+            y-momentum: <span class="eq-am">0.00977</span>(u·v<sub>x</sub> + v·v<sub>y</sub>) + p<sub>y</sub> − <span class="eq-em">0.0003125</span>(0.0025·v<sub>xx</sub> + v<sub>yy</sub>) = 0<br />
+            <span class="eq-label" style="margin-top:10px;">Exact Non-Dimensional Solution</span>
+            u* = 4·(y* − y*²), &nbsp; v* = 0, &nbsp; p* = −x*
+          </div>
+
+          <h3>Physics Audit Gate (Latest Report)</h3>
+          <div class="audit-list" id="auditList"></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:18px;">
+        <h3>Characteristic Scales &amp; Dimensionless Coefficients (from <code>nondim.py</code>)</h3>
+        <div class="scale-grid" id="scaleGrid"></div>
+      </div>
+    </section>
+
+    <!-- ================= PIPELINE & GIT ================= -->
+    <section id="pipeline">
+      <div class="section-header">
+        <div>
+          <div class="eyebrow"><span class="dot"></span> Reproducible Workflow</div>
+          <h2>Interactive Pipeline Architecture &amp; 12-Commit History</h2>
+          <p class="lead">Click any stage in the DAG to inspect its script, inputs, outputs, and verification stats.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="dag-row" id="dagRow"></div>
+        <div class="dag-detail" id="dagDetail"></div>
+      </div>
+
+      <div class="card" style="margin-top:18px;">
+        <div class="toolbar">
+          <h3 style="margin:0;">Git Evolution (<code>955dd59</code> → <code>5251ec4</code>)</h3>
+          <span class="pill pill-cyan">12 commits · Week 1 → Day 12</span>
+        </div>
+        <div class="timeline" id="commitTimeline"></div>
+      </div>
+    </section>
+
+    <!-- ================= MANIFEST, UNITS & HANDOFF ================= -->
+    <section id="handoff">
+      <div class="section-header">
+        <div>
+          <div class="eyebrow"><span class="dot"></span> Versioning, Reference &amp; Integration</div>
+          <h2>Manifest, Units, Teammate Handoff &amp; CI Tests</h2>
+          <p class="lead">Everything teammates in Tasks 1, 3, and 4 need to plug directly into the dataset.</p>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:18px;">
+        <div class="toolbar">
+          <div>
+            <h3 style="margin:0;">Dataset Checksum Manifest (<code>MANIFEST.json</code>)</h3>
+            <span class="note-inline mono" id="manifestMeta" style="margin:0;"></span>
+          </div>
+          <input id="manifestSearch" class="search-input" type="search" placeholder="Filter by filename or column..." />
+        </div>
+        <div class="table-wrap">
+          <table id="manifestTable">
+            <thead>
+              <tr>
+                <th>Path</th>
+                <th>Status</th>
+                <th>Rows</th>
+                <th>Bytes</th>
+                <th>MD5</th>
+                <th>Columns</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p class="note-inline">
+          <strong>Windows CRLF note:</strong> Raw-byte MD5 hashing flags all 7 CSVs as <code>CHANGED</code> when regenerated on Windows because pandas writes <code>\r\n</code> (+<code>rows + 1</code> bytes). <code>git diff --stat</code> verified zero content changes across all CSVs and JSON reports.
+        </p>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <h3>Teammate Handoff &amp; PyTorch PDE Loss</h3>
+          <div class="three-col" style="margin:12px 0 14px;">
+            <div class="card-subtle">
+              <span class="pill pill-cyan" style="margin-bottom:6px;">Task 1 · PINN</span>
+              <p class="note-inline" style="margin:0;">Use <code>PINNDataset(nondim=True)</code> + <code>nondim.residuals()</code> with <code>tanh</code> activation mapping <code>[x*, y*] → [u*, v*, p*]</code>.</p>
+            </div>
+            <div class="card-subtle">
+              <span class="pill pill-amber" style="margin-bottom:6px;">Task 3 · Baseline</span>
+              <p class="note-inline" style="margin:0;">Train on <code>poiseuille_sparse_sensors.csv</code> (60 pts); evaluate MAE/RMSE on held-out <code>poiseuille_full_grid.csv</code>.</p>
+            </div>
+            <div class="card-subtle">
+              <span class="pill pill-violet" style="margin-bottom:6px;">Task 4 · Dashboard</span>
+              <p class="note-inline" style="margin:0;">Plot <code>x, y, u_exact, p_exact</code> from <code>poiseuille_full_grid.csv</code> (plus <code>u_sensor</code>, <code>p_sensor</code> residuals).</p>
+            </div>
+          </div>
+
+          <div class="code-wrap">
+            <div class="code-head">
+              <span>docs/nondimensional_pde.md · PyTorch autograd snippet</span>
+              <button id="copyCodeBtn" class="chip active" type="button">Copy Snippet</button>
+            </div>
+            <pre><code id="pytorchCode"></code></pre>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="toolbar">
+            <h3 style="margin:0;">CI Test Suite (<code>pytest</code>)</h3>
+            <span class="pill pill-emerald">10 passed · 1.31s</span>
+          </div>
+          <div class="tests-grid" id="testsGrid"></div>
+          <p class="note-inline">CI workflow: <code>.github/workflows/tests.yml</code> runs <code>python -m pytest -q</code> on Ubuntu / Python 3.12 on every push and PR.</p>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:18px;">
+        <h3>Caveats, Minor Doc Drift &amp; Open Items</h3>
+        <div class="caveat-grid" style="margin-top:10px;">
+          <div class="caveat">
+            <strong>Pending mentor sign-off</strong>
+            <span>Plane Poiseuille is a proposed starter benchmark. If an airfoil or alternate geometry is approved, rerun the same grid → sensors → collocation → BC pipeline.</span>
+          </div>
+          <div class="caveat">
+            <strong>Docs vs. code drift</strong>
+            <span><code>README.md</code> reflects Week 1 only, and <code>units_and_scaling.md</code> says targets stay raw units — true for CSVs &amp; default loader, while <code>PINNDataset(nondim=True)</code> scales targets to O(1).</span>
+          </div>
+          <div class="caveat">
+            <strong>No PyTorch installed locally</strong>
+            <span><code>pinn_dataset.py</code> runs in NumPy mode (<code>torch_available: false</code>). Install <code>torch</code> to enable <code>as_torch=True</code> (not listed in <code>requirements.txt</code>).</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div><strong>AeroTwin · Task 2</strong> — Data &amp; Physics Research Showcase · Seed 42</div>
+    <div class="mono">Built directly from repo CSVs, JSON reports, config.yaml &amp; nondim.py · 100% offline</div>
+  </footer>
+
+  <div id="tooltip" class="tooltip" role="status" aria-hidden="true"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
