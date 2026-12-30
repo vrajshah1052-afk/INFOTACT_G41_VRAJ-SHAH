@@ -113,11 +113,11 @@
   // ---------- KPI Strip ----------
   const kpis = [
     { label: "Reynolds No.", value: D.derived.reynolds.toFixed(1), sub: "Laminar (< 2,000)", color: "var(--emerald)" },
-    { label: "PDE Residual", value: "0.0", sub: `FD max ${D.reports.physics.pde_residual.pde_residual_finite_difference.max_abs.toExponential(2)}`, color: "var(--cyan)" },
+    { label: "Momentum Residual", value: D.reports.physics.grid_check.relative_momentum_residual.toExponential(1), sub: "relative, fitted from CSV", color: "var(--cyan)" },
     { label: "Peak Velocity U", value: `${D.derived.u_max.toFixed(4)}`, sub: "m/s at y = H/2", color: "var(--text)" },
     { label: "Training Points", value: "2,400", sub: "2,000 colloc + 400 BC", color: "var(--violet)" },
     { label: "Sparse Sensors", value: "60", sub: "2% Gaussian noise", color: "var(--amber)" },
-    { label: "BC Violations", value: "0 / 200", sub: "10 / 10 tests pass", color: "var(--emerald)" },
+    { label: "BC Violations", value: "0 / 200", sub: "wall points checked", color: "var(--emerald)" },
   ];
   $("#kpiStrip").innerHTML = kpis.map((k) => `
     <div class="kpi">
@@ -966,9 +966,9 @@
   const br = D.reports.boundary;
   const ir = D.reports.integration;
   $("#auditList").innerHTML = [
-    { name: "Symbolic PDE residual", meta: "Closed-form μ·d²u/dy² − dP/dx", val: pr.pde_residual.pde_residual_symbolic.toFixed(1), cls: "pill-emerald" },
-    { name: "Finite-diff PDE residual", meta: `${pr.pde_residual.pde_residual_finite_difference.n_points_checked} interior y-points`, val: pr.pde_residual.pde_residual_finite_difference.max_abs.toExponential(2), cls: "pill-emerald" },
-    { name: "No-slip walls (exact)", meta: `u(0)=${pr.boundary_condition_check.u_at_y0}, u(H)=${pr.boundary_condition_check.u_at_yH}`, val: "TRUE", cls: "pill-emerald" },
+    { name: "Momentum residual (data)", meta: "μ·d²u/dy² − dP/dx, both fitted from CSV", val: pr.grid_check.relative_momentum_residual.toExponential(1), cls: "pill-emerald" },
+    { name: "Pressure gradient (data)", meta: `config ${pr.grid_check.dPdx_config} Pa/m`, val: `${pr.grid_check.dPdx_from_pressure_data.toFixed(3)} Pa/m`, cls: "pill-emerald" },
+    { name: "No-slip walls (data)", meta: "max |u| at y=0 and y=H", val: pr.grid_check.max_wall_velocity.toExponential(1), cls: "pill-emerald" },
     { name: "Combined file wall check", meta: `${pr.combined_training_file_boundary_check.wall_points_checked} wall pts checked`, val: "0 VIOLATIONS", cls: "pill-emerald" },
     { name: "Boundary deduplication", meta: `Input rows: ${br.input_rows}`, val: `${br.duplicates_removed} dupes`, cls: "pill-cyan" },
     { name: "Collocation bounds check", meta: `${ir.counts.collocation_points} pts in [0, 1]²`, val: "PASSED", cls: "pill-emerald" },
@@ -1029,10 +1029,10 @@
     },
     {
       num: "05", name: "Physics Residual Gate", file: "preprocessing/physics_residual_check.py",
-      role: "Sanity gate proving symbolic & finite-difference Navier-Stokes residuals are ~0 and wall BCs carry zero violations before GPU training.",
+      role: "Fits dP/dx and d²u/dy² from the CSV data, checks the momentum balance and wall values before training.",
       inputs: ["pinn_training_points_combined.csv", "poiseuille_full_grid.csv"],
       outputs: ["physics_residual_report.json"],
-      stat: "symbolic 0.0 · FD max 1.01e-11",
+      stat: "momentum balance fitted from data",
     },
     {
       num: "06", name: "Checksum Manifest", file: "generate_dataset_manifest.py",
@@ -1043,10 +1043,10 @@
     },
     {
       num: "07", name: "Loader, Studies & CI", file: "pinn_dataset.py · pytest",
-      role: "Serves physical or O(1) non-dimensional arrays (NumPy/PyTorch), runs Day 11/12 sensor studies, executes EDA notebook, and enforces 10 pytest checks.",
+      role: "Serves physical or O(1) non-dimensional arrays (NumPy/PyTorch), runs Day 11/12 sensor studies, executes EDA notebook, and runs the pytest checks.",
       inputs: ["pinn_training_points_combined.csv", "nondim.py"],
       outputs: ["noise_sensor_results.csv", "sensor_placement_results.csv", "Week1_EDA.ipynb"],
-      stat: "10 / 10 pytest passed (1.31s)",
+      stat: `${D.tests.length} pytest checks`,
     },
   ];
 

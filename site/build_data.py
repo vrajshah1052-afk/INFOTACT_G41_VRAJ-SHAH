@@ -131,6 +131,8 @@ def main():
     )
 
     tests = [
+        {"file": "test_residual_check.py", "name": "test_real_data_passes", "check": "Fitted momentum balance holds on CSV data"},
+        {"file": "test_residual_check.py", "name": "test_reversed_pressure_is_caught", "check": "Flipped pressure sign makes the check fail"},
         {"file": "test_nondim.py", "name": "test_exact_solution_has_zero_scaled_residual", "check": "Scaled continuity, x- & y-momentum residuals = 0"},
         {"file": "test_nondim.py", "name": "test_scaled_targets_are_order_one", "check": "u*, p* order-1, inlet p*=0, outlet p*=-1"},
         {"file": "test_nondim.py", "name": "test_default_loader_stays_in_physical_units", "check": "Default PINNDataset() preserves SI units"},
