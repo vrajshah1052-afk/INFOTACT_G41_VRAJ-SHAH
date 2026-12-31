@@ -1,0 +1,20 @@
+/* Day 15: responsive fixes, keyboard focus, progress bar, small controls */
+main *, .topnav * { min-width: 0; }
+.card:has(table), .table-wrap { overflow-x: auto; }
+canvas, svg { max-width: 100%; }
+.segmented, .chip-group { flex-wrap: wrap; }
+section[id] { scroll-margin-top: 76px; }
+:focus-visible { outline: 3px solid #38bdf8; outline-offset: 2px; }
+#progress { position: fixed; top: 0; left: 0; height: 3px; width: 100%; background: #38bdf8; transform-origin: left; transform: scaleX(0); z-index: 60; }
+#toTop { position: fixed; right: 16px; bottom: 16px; z-index: 50; }
+#toTop[hidden] { display: none; }
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 12px; top: 12px; z-index: 70; }
+#sliceCsv { margin-top: 10px; }
+@media (max-width: 760px) {
+  .topnav-inner { flex-wrap: wrap; height: auto; padding-block: 8px; gap: 6px; }
+  .nav-links { order: 3; width: 100%; overflow-x: auto; justify-content: flex-start; }
+  .nav-links a { flex: none; }
+  .btn { flex: 1 1 100%; justify-content: center; }
+  section[id] { scroll-margin-top: 120px; }
+}
