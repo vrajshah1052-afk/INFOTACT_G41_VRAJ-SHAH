@@ -19,6 +19,7 @@
       <nav class="nav-links" aria-label="Sections">
         <a href="#overview" class="active">Overview</a>
         <a href="#explorer">Domain Explorer</a>
+        <a href="#model3d">3D Views</a>
         <a href="#studies">Sensor Studies</a>
         <a href="#physics">Physics &amp; PDE</a>
         <a href="#pipeline">Pipeline &amp; Git</a>
@@ -173,6 +174,25 @@
     </section>
 
     <!-- ================= SENSOR STUDIES ================= -->
+    <section id="model3d">
+      <h2>3D views</h2>
+      <p>Drag or use arrow keys to rotate.</p>
+      <div class="card">
+        <div class="segmented"><button type="button" data-m3="channel">Flow channel</button><button type="button" data-m3="errors">Error by sensors and noise</button></div>
+        <canvas id="c3d" tabindex="0" aria-label="Interactive 3D view" style="display:block;width:100%;height:440px;touch-action:pan-y;cursor:grab"></canvas>
+        <div class="chip-group" id="channelCtl">
+          <label class="chip"><input type="checkbox" id="lProfile" checked> Velocity profile</label>
+          <label class="chip"><input type="checkbox" id="lFlow" checked> Flow particles</label>
+          <label class="chip"><input type="checkbox" id="lSensor" checked> 60 sensors</label>
+          <button type="button" class="chip" id="play3d">Pause</button>
+          <button type="button" class="chip" id="obj3d">Download profile (OBJ)</button>
+        </div>
+        <div class="chip-group" id="errorCtl"><label class="chip">Fit <select id="fit3d"><option value="plain_error_pct">Plain parabola</option><option value="noslip_error_pct">No-slip enforced</option></select></label></div>
+        <div class="chip-group"><button type="button" class="chip" id="zin">Zoom in</button><button type="button" class="chip" id="zout">Zoom out</button><button type="button" class="chip" id="reset3d">Reset view</button></div>
+        <p id="note3d"></p>
+      </div>
+    </section>
+
     <section id="studies">
       <div class="section-header">
         <div>
@@ -502,5 +522,6 @@
   <script src="data.js"></script>
   <script src="app.js"></script>
   <script src="enhance.js"></script>
+  <script src="scene3d.js"></script>
 </body>
 </html>

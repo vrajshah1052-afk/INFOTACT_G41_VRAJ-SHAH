@@ -18,3 +18,4 @@ section[id] { scroll-margin-top: 76px; }
   .btn { flex: 1 1 100%; justify-content: center; }
   section[id] { scroll-margin-top: 120px; }
 }
+#errorCtl[hidden], #channelCtl[hidden] { display: none; }
