@@ -23,3 +23,7 @@ paths:
   data_dir: data
   preprocessing_dir: preprocessing
   docs_dir: docs
+
+heat:
+  alpha: 0.1     # thermal diffusivity (non-dimensional)
+  t_end: 1.0

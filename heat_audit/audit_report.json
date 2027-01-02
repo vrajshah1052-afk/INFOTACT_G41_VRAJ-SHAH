@@ -1,0 +1,10 @@
+{
+  "training_data_points": 0,
+  "audit_points": 202561,
+  "max_residual": 0.003775792181764683,
+  "rms_residual": 0.0005537117541125505,
+  "max_error_vs_exact": 7.76032572712207e-05,
+  "error_bound_t_end_times_max_residual": 0.003775792181764683,
+  "bound_violations": 0,
+  "status": "PASSED"
+}

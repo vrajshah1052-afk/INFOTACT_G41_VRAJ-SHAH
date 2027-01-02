@@ -38,3 +38,6 @@ colloc = ds.collocation_inputs()
 The PyTorch loss example in `docs/nondimensional_pde.md` is not yet tested with a model.
 
 Start reading at `docs/data_methodology.md`.
+
+## Heat equation audit
+See `heat_audit/PROOF.md`. Needs `pip install torch`; run `python heat_audit/heat_pinn.py`.
